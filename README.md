@@ -17,7 +17,7 @@ AI customer-support chat built with:
 ```bash
 npm install
 
-# configure env files
+# configure env files (never commit the real .env files)
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
@@ -25,7 +25,7 @@ cp frontend/.env.example frontend/.env
 Fill in `backend/.env` with at least:
 
 ```
-OPENAI_API_KEY=sk-...
+OPENAI_API_KEY=sk-your-openai-key
 PORT=4000
 OPENAI_MODEL=gpt-4o-mini
 SQLITE_PATH=./data/chat.db   # default already
