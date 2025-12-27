@@ -27,6 +27,8 @@ const configuredPath = process.env.SQLITE_PATH
 
 fs.mkdirSync(path.dirname(configuredPath), { recursive: true });
 
+type SQLiteDatabase = InstanceType<typeof Database>;
+
 const database = new Database(configuredPath);
 database.pragma('journal_mode = WAL');
 database.exec(`
@@ -46,9 +48,9 @@ database.exec(`
 `);
 
 export class ConversationStore {
-  #db: Database;
+  #db: SQLiteDatabase;
 
-  constructor(dbInstance: Database = database) {
+  constructor(dbInstance: SQLiteDatabase = database) {
     this.#db = dbInstance;
   }
 

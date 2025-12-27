@@ -2,9 +2,9 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import OpenAI from 'openai';
-import { createChatRouter } from '@backend/src/routes/chat.ts';
-import { store } from '@backend/src/lib/store.ts';
-import { CacheClient } from '@backend/src/services/cache.ts';
+import { createChatRouter } from '@backend/src/routes/chat.js';
+import { store } from '@backend/src/lib/store.js';
+import { CacheClient } from '@backend/src/services/cache.js';
 
 dotenv.config();
 

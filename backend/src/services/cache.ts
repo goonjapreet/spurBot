@@ -1,7 +1,9 @@
-import Redis from 'ioredis';
+import { Redis } from 'ioredis';
+
+type RedisClient = Redis;
 
 export class CacheClient {
-  #client: Redis | null = null;
+  #client: RedisClient | null = null;
 
   constructor(redisUrl?: string) {
     if (redisUrl) {
@@ -10,8 +12,8 @@ export class CacheClient {
         enableOfflineQueue: false,
       });
 
-      this.#client.on('error', (error) => {
-        if ((error as NodeJS.ErrnoException).code === 'ECONNREFUSED') {
+      this.#client.on('error', (error: unknown) => {
+        if ((error as NodeJS.ErrnoException)?.code === 'ECONNREFUSED') {
           console.warn('[redis] connection refused; continuing without cache');
           this.#client?.disconnect();
           this.#client = null;

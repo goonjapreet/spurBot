@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
-import type { GenerateReplyDeps, GenerateReplyInput, GenerateReplyResult } from '@backend/src/types/chat.ts';
-import type { MessageRecord } from '@backend/src/lib/store.ts';
-import { systemPrompt } from '@backend/src/utils/constants.ts';
+import type { GenerateReplyDeps, GenerateReplyInput, GenerateReplyResult } from '@backend/src/types/chat.js';
+import type { MessageRecord } from '@backend/src/lib/store.js';
+import { systemPrompt } from '@backend/src/utils/constants.js';
 
 export class MissingOpenAIClientError extends Error {
   sessionId: string;

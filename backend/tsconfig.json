@@ -9,7 +9,6 @@
         "./*"
       ]
     },
-    "allowImportingTsExtensions": true,
     "outDir": "dist",
     "rootDir": "src",
     "esModuleInterop": true,

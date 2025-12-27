@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 
-import type { CacheClient } from '@backend/src/services/cache.ts';
-import type { ConversationStore } from '@backend/src/lib/store.ts';
+import type { CacheClient } from '@backend/src/services/cache.js';
+import type { ConversationStore } from '@backend/src/lib/store.js';
 
 export interface GenerateReplyDeps {
   store: ConversationStore;

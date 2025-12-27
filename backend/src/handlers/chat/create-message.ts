@@ -1,15 +1,15 @@
 import { Request, Response } from 'express';
 import OpenAI from 'openai';
 
-import { store } from '@backend/src/lib/store.ts';
-import { ChatGenerationError, MissingOpenAIClientError, generateReply } from '@backend/src/models/chat/generate-reply.ts';
-import { CacheClient } from '@backend/src/services/cache.ts';
-import type { GenerateReplyResult } from '@backend/src/types/chat.ts';
-import type { CreateMessageHandlerDeps, ChatInput, ChatRecord } from '@backend/src/types/handlers.ts';
-import type { ErrorRecord, LambdaHandlerInput } from '@backend/src/types/lambda.ts';
-import { init, wrapper } from '@backend/src/utils/lambda.ts';
-import { schema } from '@backend/src/utils/schema.ts';
-import { GENERIC_ERROR, NOT_CONFIGURED_ERROR } from '@backend/src/utils/constants.ts';
+import { store } from '@backend/src/lib/store.js';
+import { ChatGenerationError, MissingOpenAIClientError, generateReply } from '@backend/src/models/chat/generate-reply.js';
+import { CacheClient } from '@backend/src/services/cache.js';
+import type { GenerateReplyResult } from '@backend/src/types/chat.js';
+import type { CreateMessageHandlerDeps, ChatInput, ChatRecord } from '@backend/src/types/handlers.js';
+import type { ErrorRecord, LambdaHandlerInput } from '@backend/src/types/lambda.js';
+import { init, wrapper } from '@backend/src/utils/lambda.js';
+import { schema } from '@backend/src/utils/schema.js';
+import { GENERIC_ERROR, NOT_CONFIGURED_ERROR } from '@backend/src/utils/constants.js';
 
 let lambdaDeps: CreateMessageHandlerDeps | null = null;
 

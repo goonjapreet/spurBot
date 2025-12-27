@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import OpenAI from 'openai';
-import { CacheClient } from '@backend/src/services/cache.ts';
-import { ConversationStore } from '@backend/src/lib/store.ts';
-import { createMessageHandler } from '@backend/src/handlers/chat/create-message.ts';
+import { CacheClient } from '@backend/src/services/cache.js';
+import { ConversationStore } from '@backend/src/lib/store.js';
+import { createMessageHandler } from '@backend/src/handlers/chat/create-message.js';
 
 interface ChatRouterOptions {
   openai: OpenAI | null;
