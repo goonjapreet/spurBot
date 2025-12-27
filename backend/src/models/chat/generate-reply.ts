@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
-import { CacheClient } from '../../services/cache.js';
-import { ConversationStore, MessageRecord } from '../../lib/store.js';
-import { systemPrompt } from './constants.js';
+import type { GenerateReplyDeps, GenerateReplyInput, GenerateReplyResult } from '@backend/src/types/chat.ts';
+import type { MessageRecord } from '@backend/src/lib/store.ts';
+import { systemPrompt } from '@backend/src/utils/constants.ts';
 
 export class MissingOpenAIClientError extends Error {
   sessionId: string;
@@ -22,23 +22,6 @@ export class ChatGenerationError extends Error {
       this.stack = cause.stack;
     }
   }
-}
-
-interface GenerateReplyDeps {
-  store: ConversationStore;
-  cache: CacheClient;
-  openai: OpenAI | null;
-  model: string;
-}
-
-interface GenerateReplyInput {
-  message: string;
-  sessionId?: string;
-}
-
-export interface GenerateReplyResult {
-  sessionId: string;
-  reply: string;
 }
 
 async function callOpenAI(

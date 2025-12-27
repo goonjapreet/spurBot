@@ -1,34 +1,15 @@
 import { Request, Response } from 'express';
 import OpenAI from 'openai';
-import { z } from 'zod';
 
-import { ConversationStore, store } from '../../lib/store.js';
-import {
-  ChatGenerationError,
-  MissingOpenAIClientError,
-  generateReply,
-  type GenerateReplyResult,
-} from '../../models/chat/generate-reply.js';
-import { CacheClient } from '../../services/cache.js';
-import Sentry from '../../services/sentry.js';
-import type { ErrorRecord, HandlerRecord, LambdaHandlerInput } from '../../types/lambda.js';
-import { init, wrapper } from '../../utils/lambda.js';
-import { schema } from '../../utils/schema.js';
-
-interface CreateMessageHandlerDeps {
-  store: ConversationStore;
-  cache: CacheClient;
-  openai: OpenAI | null;
-  model: string;
-}
-
-type ChatInput = z.infer<typeof schema>;
-type ChatRecord = HandlerRecord<GenerateReplyResult | ChatInput>;
-
-const NOT_CONFIGURED_ERROR =
-  'AI assistant is not configured yet. Please add an OPENAI_API_KEY and try again.';
-const GENERIC_ERROR =
-  'Spur could not reach the AI assistant right now. Your message was saved—please try again shortly.';
+import { store } from '@backend/src/lib/store.ts';
+import { ChatGenerationError, MissingOpenAIClientError, generateReply } from '@backend/src/models/chat/generate-reply.ts';
+import { CacheClient } from '@backend/src/services/cache.ts';
+import type { GenerateReplyResult } from '@backend/src/types/chat.ts';
+import type { CreateMessageHandlerDeps, ChatInput, ChatRecord } from '@backend/src/types/handlers.ts';
+import type { ErrorRecord, LambdaHandlerInput } from '@backend/src/types/lambda.ts';
+import { init, wrapper } from '@backend/src/utils/lambda.ts';
+import { schema } from '@backend/src/utils/schema.ts';
+import { GENERIC_ERROR, NOT_CONFIGURED_ERROR } from '@backend/src/utils/constants.ts';
 
 let lambdaDeps: CreateMessageHandlerDeps | null = null;
 
@@ -146,8 +127,7 @@ export async function handler({ body }: LambdaHandlerInput): Promise<ChatRecord[
   return response;
 }
 
-export const main = Sentry.AWSLambda.wrapHandler(async (event) =>
-  wrapper(event, handler, 'spur_chat_create_message'),
-);
+export const main = async (event: Parameters<typeof wrapper>[0]) =>
+  wrapper(event, handler, 'spur_chat_create_message');
 
 export default main;

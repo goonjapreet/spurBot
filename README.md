@@ -1,88 +1,118 @@
 # Spur Support Chat (Full Stack)
 
-AI customer-support chat built with:
-
-- **Backend:** Node.js + TypeScript (Express), SQLite persistence, optional Redis cache, OpenAI LLM proxy
-- **Frontend:** React + Vite (TypeScript)
-- **Tooling:** npm workspaces (`backend`, `frontend`)
+Full-stack AI support chat built with a TypeScript/Express backend, SQLite persistence, optional Redis caching, and a React + Vite frontend.
 
 ## Prerequisites
 
 - Node.js 20+
-- OpenAI API key (or swap `OPENAI_MODEL`/provider as needed)
-- Optional: Redis (set `REDIS_URL`) if you want cached responses
+- npm 10+
+- OpenAI API key (or another compatible provider + model)
+- Optional: Redis server if you want cached responses (`REDIS_URL`)
 
-## Setup
+## Environment configuration
 
-```bash
-npm install
+The repo uses npm workspaces, so environment files live under each package.
 
-# configure env files (never commit the real .env files)
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
+1. Copy the example env files (never commit the real ones):
 
-Fill in `backend/.env` with at least:
+   ```bash
+   npm install
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
 
-```
-OPENAI_API_KEY=sk-your-openai-key
-PORT=4000
-OPENAI_MODEL=gpt-4o-mini
-SQLITE_PATH=./data/chat.db   # default already
-REDIS_URL=redis://localhost:6379  # optional
-```
+2. Fill in the backend env (minimum values shown):
 
-The backend automatically creates the SQLite database file (and parent folder) on first run.
+   ```
+   OPENAI_API_KEY=sk-your-openai-key            # required unless you swap to another provider
+   PORT=4000                                    # Express listen port
+   OPENAI_MODEL=gpt-4o-mini                     # model name passed to OpenAI
+   SQLITE_PATH=./data/chat.db                   # relative to backend/
+   REDIS_URL=redis://localhost:6379             # optional cache; leave blank to disable
+   ```
 
-## Running locally
+3. Update the frontend env so the browser points at your API (defaults are fine for local dev):
 
-Start both apps together:
+   ```
+   VITE_API_BASE=http://localhost:4000
+   ```
 
-```bash
-npm run dev
-```
+If you switch providers, keep the same env names but set `OPENAI_MODEL` to the provider-specific string and make sure the backend has access to that SDK (see _LLM notes_ below).
 
-- Backend: http://localhost:4000
-- Frontend: http://localhost:5173 (proxying `/chat` & `/api` to the backend)
+## Database setup (migrations & seeding)
 
-Individual targets:
+- Persistence uses `better-sqlite3` and lives at `backend/data/chat.db` (or the path from `SQLITE_PATH`).
+- When the backend boots it will:
+  - `mkdir -p` the directory for the database file.
+  - Run the embedded schema (tables `conversations` + `messages`). No external migration tool is required.
+- Seeding test data is optional. You can:
+  - Run the app once and send a few messages, or
+  - Use the SQLite CLI (`sqlite3 backend/data/chat.db`) to insert sample rows via your own `.sql` script.
+- To reset everything, delete the `.db` file and restart the backend—it will recreate tables automatically.
 
-```bash
-npm run dev:backend
-npm run dev:frontend
-```
+## Run locally (step-by-step)
 
-## Production-style build
+1. **Install dependencies:** `npm install`
+2. **Create env files:** copy the `.env.example` files and populate keys as described above.
+3. **(Optional) Start Redis:** `redis-server` in another shell if you want caching.
+4. **Launch both apps:** `npm run dev`
+   - Backend: http://localhost:4000
+   - Frontend: http://localhost:5173 (Vite dev server proxies `/chat` + `/api` to the backend)
+5. **Visit the UI:** open http://localhost:5173 and start chatting.
+
+Individual targets remain available via `npm run dev:backend` and `npm run dev:frontend`.
+
+### Production-style build
 
 ```bash
 npm run build
-# then
 npm --workspace backend run start
-npm --workspace frontend run preview
+npm --workspace frontend run preview  
 ```
 
-The frontend build can also be served by any static host (output in `frontend/dist`). Point it at your deployed backend via `VITE_API_BASE`.
+Set `VITE_API_BASE` to your deployed backend URL when serving the frontend statically.
+
+## Architecture overview
+
+- **Backend layers**
+  - `src/server.ts` wires Express, CORS, JSON parsing, Redis cache, and registers the `/chat` router plus `/api/health`.
+  - `routes/chat.ts` handles REST endpoints and delegates to request-specific handlers.
+  - `handlers/chat/create-message.ts` validates payloads, calls the chat model, and shapes API responses (also exports an AWS Lambda–style handler for portability).
+  - `models/chat/generate-reply.ts` orchestrates conversation persistence, cache lookup, and OpenAI calls.
+  - `lib/store.ts` is a tiny repository layer around SQLite (conversation + message CRUD).
+  - `services/cache.ts` wraps Redis (or a no-op if `REDIS_URL` is unset) to keep the rest of the code cache-agnostic.
+- **Frontend**
+  - `frontend/src/app` contains the React SPA. The Vite dev server proxies API calls, so the UI just reads `VITE_API_BASE`.
+  - State is local to the components—no global state library required for the simple chat flow.
+
+## Interesting design decisions
+
+- **Zero-migration SQLite:** schema creation happens on boot, so devs don’t need a migration CLI to get started. It keeps cold-start times tiny for serverless deploys.
+- **Cache-as-optimization:** Redis is entirely optional; the `CacheClient` falls back to an in-memory noop so the backend keeps working without extra infrastructure.
+- **Shared handler contract:** the chat handler is written once and reused both for the Express route and a potential Lambda deployment path, which keeps logic centralized.
+- **Knowledge-base prompt stuffing:** policy snippets live in `backend/src/utils/constants.ts`, so updating the support playbook does not require code changes.
+
+## LLM notes
+
+- **Provider:** OpenAI’s Chat Completions API via the official `openai` SDK.
+- **Model + params:** Default `gpt-4o-mini`, `temperature=0.4`, `max_tokens=350`. You can override via `OPENAI_MODEL`.
+- **Prompting strategy:** Every generation prepends a system prompt that sets the Spur persona and injects the shipping/returns policy knowledge base, followed by the stored conversation history. The assistant is asked to stay under 120 words and cite policy facts.
+- **Caching:** Replies are cached per conversation turn using a Redis key derived from session id + message count + sanitized user message to avoid extra OpenAI calls on retries.
 
 ## API overview
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /api/health` | Returns model info + OpenAI/Redis readiness |
+| `GET /api/health` | Returns model info plus OpenAI/Redis readiness flags |
 | `GET /chat` | Lists recent conversations (id, timestamps, last snippet) |
 | `GET /chat/:sessionId` | Returns `{ sessionId, messages[] }` for the given conversation |
 | `POST /chat/message` | Accepts `{ message: string, sessionId?: string }` and responds with `{ sessionId, reply }` |
 
-Conversations + messages are stored in SQLite tables (`backend/data/chat.db`). Redis, when configured, caches recent LLM replies per conversation turn.
+Conversations + messages are stored in SQLite (`backend/data/chat.db`). Redis, when configured, caches recent LLM replies per conversation turn.
 
-## Workspace layout
+## Trade-offs & “If I had more time…”
 
-```
-.
-├── backend/         # Express API + SQLite + Redis cache helper
-│   ├── src/
-│   └── data/
-└── frontend/        # React (Vite) SPA
-    └── src/
-```
-
-Happy hacking! Reach out via `npm run dev` and test the full support workflow.
+- **Limited auth:** There is no authentication or rate limiting; adding per-user sessions or API keys would prevent abuse.
+- **Single-tenant knowledge base:** The prompt is hard-coded. A richer version could load dynamic FAQs or product metadata from the DB.
+- **SQLite only:** Works great locally, but production might need Postgres + migrations. Abstracting the store via an interface would ease swapping engines.
+- **Minimal UI polish:** The SPA focuses on functionality. Additional UX (typing indicators, file uploads, agent handoff) would make the support experience feel richer.

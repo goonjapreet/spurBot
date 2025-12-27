@@ -1,6 +1,6 @@
 import { z, ZodError } from 'zod';
 
-import type { ErrorRecord, ErrorResponse, LambdaHandlerInput } from '../types/lambda.js';
+import type { ErrorRecord, ErrorResponse, LambdaHandlerInput } from '@backend/src/types/lambda.ts';
 
 interface InitOptions<TSchema extends z.ZodTypeAny> {
   schema: TSchema;

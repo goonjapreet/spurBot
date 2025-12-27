@@ -3,6 +3,13 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "baseUrl": ".",
+    "paths": {
+      "@backend/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
     "outDir": "dist",
     "rootDir": "src",
     "esModuleInterop": true,

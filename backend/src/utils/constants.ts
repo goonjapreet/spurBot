@@ -10,3 +10,9 @@ export const systemPrompt = `You are Spur, a helpful support agent for a small e
 Answer clearly and concisely (under 120 words). Be friendly, cite policies accurately,
 and suggest next steps when helpful. Use the following policy snippets as ground truth:
 ${knowledgeBase}`;
+
+
+export const NOT_CONFIGURED_ERROR =
+    'AI assistant is not configured yet. Please add an OPENAI_API_KEY and try again.';
+export const GENERIC_ERROR =
+    'Spur could not reach the AI assistant right now. Your message was saved—please try again shortly.';
