@@ -29,6 +29,8 @@ The repo uses npm workspaces, so environment files live under each package.
    OPENAI_MODEL=gpt-4o-mini                     # model name passed to OpenAI
    SQLITE_PATH=./data/chat.db                   # relative to backend/
    REDIS_URL=redis://localhost:6379             # optional cache; leave blank to disable
+   CORS_ORIGINS=http://localhost:5173           # comma-separated list; include your deployed frontend origin
+   MAX_MESSAGE_LENGTH=1200                      # optional override for request validation limit
    ```
 
 3. Update the frontend env so the browser points at your API (defaults are fine for local dev):
@@ -36,6 +38,12 @@ The repo uses npm workspaces, so environment files live under each package.
    ```
    VITE_API_BASE=http://localhost:4000
    ```
+
+### Render deployment quick-start
+
+- **Backend web service:** point Render at `backend/`, set the build command to `npm install && npm run build`, and start command to `npm --workspace backend run start`. Add env vars `OPENAI_API_KEY`, `OPENAI_MODEL`, `SQLITE_PATH`, `REDIS_URL` (optional), `CORS_ORIGINS` (include your static site URL), and `MAX_MESSAGE_LENGTH` if you need a non-default limit. Leave `PORT` unset so Render injects it automatically.
+- **Frontend static site:** deploy `frontend/` with `npm install && npm run build` as the build command and serve `frontend/dist`. Set `VITE_API_BASE` to the backend’s public Render URL (e.g., `https://spur-backend.onrender.com`).
+- **Shared configuration:** for multiple services, use a Render Environment Group so `OPENAI_MODEL`, `CORS_ORIGINS`, etc., stay in sync across deployments.
 
 If you switch providers, keep the same env names but set `OPENAI_MODEL` to the provider-specific string and make sure the backend has access to that SDK (see _LLM notes_ below).
 
